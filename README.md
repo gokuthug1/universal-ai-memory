@@ -12,6 +12,7 @@ It works across **Antigravity / Gemini CLI, Claude Code, OpenAI Codex, OpenCode,
   - Unified write order (append ledger entry **before** running `preflight --strict` so git-aware gates never deadlock)
   - Selective retrieval, YAML frontmatter standard, disambiguated wikilinks, and immutable historical logs
 - **`skills/ai-mem-sync/`** — Integrity checker, preflight gate, Git hooks (`pre-commit` + `pre-push` with `--check-push` / `-CheckPush` and automatic Python → PowerShell fallback), Agent Ledger scorecard, cross-tool skill installer, ecosystem drift doctor, and vault initializer — in **both `.py` and `.ps1`**.
+- **`skills/ai-mem-refresh/`** — Gated vault, tool, and script "peak" refresh skill (Pre-Gate 1: ask current scope vs. full PC-wide scan; Pre-Gate 2: dry-run audit report and wait for approval before changing anything).
 - **`skills/grill-me+/`** — Adaptive pre-build interview skill that proactively asks clarifying questions only when a task is ambiguous, architectural, high-stakes, or hard to undo (and skips clear/small/reversible tasks).
 - **`vault-template/`** — A completely blank starter Obsidian vault ready to initialize.
 

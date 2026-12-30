@@ -5,7 +5,7 @@
 [CmdletBinding()]
 param(
   [string]$SkillsRoot = "",
-  [string[]]$Skill = @("ai-memory", "grill-me+"),
+  [string[]]$Skill = @("ai-memory", "ai-mem-refresh", "grill-me+"),
   [string[]]$TargetDir = @(),
   [switch]$Check,
   [switch]$DryRun
@@ -18,6 +18,7 @@ $ErrorActionPreference = "Stop"
 
 $HermesCats = @{
   "ai-memory" = "note-taking"
+  "ai-mem-refresh" = "productivity"
   "grill-me+" = "productivity"
 }
 

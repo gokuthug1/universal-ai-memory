@@ -27,6 +27,7 @@ CANONICAL = SKILLS_ROOT / "ai-memory"
 # Registered cross-tool skills: skill folder name -> Hermes category folder.
 SHARED_SKILLS: dict[str, str] = {
     "ai-memory": "note-taking",
+    "ai-mem-refresh": "productivity",
     "grill-me+": "productivity",
 }
 

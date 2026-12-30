@@ -28,7 +28,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<SCRIPTS_DIR>\preflight.ps1
 - **Errors (exit `1`):** `[BROKEN]`, `[SECRET]`, `[MISSING]`, `[UNINDEXED]`.
 - **Warnings (exit `1` under `--strict` / `-Strict`):** `[FRONTMATTER]`, `[TEMPLATE]`, `[AMBIGUOUS]`, `[LEDGER]` (missing field, stale changelog date, uncommitted changes without ledger update, or pushed commits without ledger update), `[INDEX]`, `[PROJECT]`.
 - **Git hooks:** `install_hooks.py` / `install_hooks.ps1` install `pre-commit` and `pre-push` (auto-falling back from Python to PowerShell when Python is missing). Emergency bypass: `--no-verify` or `AI_MEM_SKIP_HOOKS=1`.
-- **Shared skill installer & doctor:** `install_skills.{py,ps1}` (`--check` / `-Check`) syncs/verifies `ai-memory` and `grill-me+`; `ai_mem_doctor.{py,ps1}` checks vault rules, Git status, hooks, skill copies, rule files, and ledger summary.
+- **Shared skill installer & doctor:** `install_skills.{py,ps1}` (`--check` / `-Check`) syncs/verifies `ai-memory`, `ai-mem-refresh`, and `grill-me+`; `ai_mem_doctor.{py,ps1}` checks vault rules, Git status, hooks, skill copies, rule files, and ledger summary.
 - **Ledger scorecard:** `ledger_report.{py,ps1}` prints per-agent/model tables (`--json` / `-Json` for raw data).
 - **Regression tests (Python):** `python "<SCRIPTS_DIR>/test_check_vault.py"`.
 

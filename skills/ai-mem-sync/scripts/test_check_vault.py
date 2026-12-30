@@ -380,10 +380,9 @@ def main() -> int:
         long_md = lr.render_markdown(lr.parse_entries(long_entry), lr.group_entries(lr.parse_entries(long_entry)), base / "Experiences/Agent Ledger.md")
         check("ledger_report widens App / harness column (no truncation)", long_app in long_md)
 
-        # 20. install_skills registers both ai-memory and grill-me+ across all 5 tools.
-        check("install_skills tracks ai-memory and grill-me+ across supported targets",
-              "ai-memory" in inst.SHARED_SKILLS and "grill-me+" in inst.SHARED_SKILLS
-              and len(inst.iter_targets("ai-memory")) >= 5 and len(inst.iter_targets("grill-me+")) >= 5)
+        # 20. install_skills registers ai-memory, ai-mem-refresh, and grill-me+ across supported tools.
+        check("install_skills tracks ai-memory, ai-mem-refresh, and grill-me+ across supported targets",
+              all(s in inst.SHARED_SKILLS and len(inst.iter_targets(s)) >= 5 for s in ("ai-memory", "ai-mem-refresh", "grill-me+")))
 
         # 21. ai_mem_doctor negative-case tests (rules, hooks, skills).
         rule_dir = tmp / "doctor_rules"

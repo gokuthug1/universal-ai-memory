@@ -1,0 +1,34 @@
+#!/bin/sh
+# AI-mem vault gate: runs preflight (Python, or PowerShell .ps1 fallback if Python is missing) before commit.
+# Configure AI_MEM_PREFLIGHT / AI_MEM_PREFLIGHT_PS1 (defaults to ~/.gemini/config/skills/ai-mem-sync/scripts/preflight.*).
+# Emergency bypass: git commit --no-verify, or set AI_MEM_SKIP_HOOKS=1.
+if [ "${AI_MEM_SKIP_HOOKS:-0}" = "1" ]; then exit 0; fi
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+[ -n "$ROOT" ] || exit 0
+PREFLIGHT="${AI_MEM_PREFLIGHT:-$HOME/.gemini/config/skills/ai-mem-sync/scripts/preflight.py}"
+PREFLIGHT_PS1="${AI_MEM_PREFLIGHT_PS1:-$HOME/.gemini/config/skills/ai-mem-sync/scripts/preflight.ps1}"
+if [ -f "$PREFLIGHT" ] && command -v python3 >/dev/null 2>&1; then
+  python3 "$PREFLIGHT" "$ROOT" --strict
+  rc=$?
+elif [ -f "$PREFLIGHT" ] && command -v python >/dev/null 2>&1; then
+  python "$PREFLIGHT" "$ROOT" --strict
+  rc=$?
+elif [ -f "$PREFLIGHT" ] && command -v py >/dev/null 2>&1; then
+  py "$PREFLIGHT" "$ROOT" --strict
+  rc=$?
+elif [ -f "$PREFLIGHT_PS1" ] && command -v pwsh >/dev/null 2>&1; then
+  pwsh -NoProfile -ExecutionPolicy Bypass -File "$PREFLIGHT_PS1" -Vault "$ROOT" -Strict
+  rc=$?
+elif [ -f "$PREFLIGHT_PS1" ] && command -v powershell.exe >/dev/null 2>&1; then
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PREFLIGHT_PS1" -Vault "$ROOT" -Strict
+  rc=$?
+else
+  echo "ai-mem hook: no preflight runner found; skipping." >&2
+  exit 0
+fi
+if [ "$rc" -ne 0 ]; then
+  echo "" >&2
+  echo "ai-mem hook: COMMIT BLOCKED. Fix errors/warnings above, append your Agent Ledger entry if needed, then retry." >&2
+  exit 1
+fi
+exit 0

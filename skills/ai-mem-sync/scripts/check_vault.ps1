@@ -501,10 +501,12 @@ if (Test-Path -LiteralPath $ledgerPath -PathType Leaf) {
   $ledgerSummary = $lres.Summary
   foreach ($lp in $lres.Problems) { $warnings.Add($lp) }
   $changedRaw = Get-GitChangedFiles $vaultRoot
-  $changed = if ($null -ne $changedRaw) { @($changedRaw) } else { $null }
-  if ($null -ne $changed -and $changed.Count -gt 0 -and -not ($changed -contains $LedgerRel)) {
-    $shown = (Reduce-Changes $changed) -join ", "
-    $warnings.Add("[LEDGER] vault files have uncommitted changes, but $LedgerRel is not updated (append a ledger entry for this session; changed: $shown)")
+  if ($null -ne $changedRaw) {
+    [string[]]$changed = @($changedRaw)
+    if ($changed.Count -gt 0 -and -not ($changed -contains $LedgerRel)) {
+      $shown = (Reduce-Changes $changed) -join ", "
+      $warnings.Add("[LEDGER] vault files have uncommitted changes, but $LedgerRel is not updated (append a ledger entry for this session; changed: $shown)")
+    }
   }
 }
 

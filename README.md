@@ -11,7 +11,7 @@ It works across **Antigravity / Gemini CLI, Claude Code, OpenAI Codex, OpenCode,
   - Append-only **Agent Ledger** (`Experiences/Agent Ledger.md`) with honest outcomes, errors, limits, and self-assessment
   - Unified write order (append ledger entry **before** running `preflight --strict` so git-aware gates never deadlock)
   - Selective retrieval, YAML frontmatter standard, disambiguated wikilinks, and immutable historical logs
-- **`skills/ai-mem-sync/`** — Integrity checker, preflight gate, Git hooks (`pre-commit` + `pre-push` with `--check-push` / `-CheckPush` and automatic Python → PowerShell fallback), Agent Ledger scorecard, cross-tool skill installer, ecosystem drift doctor, and vault initializer — in **both `.py` and `.ps1`**.
+- **`skills/ai-mem-sync/`** — Integrity checker, preflight gate, Git hooks (`pre-commit` + `pre-push` with `--check-push` / `-CheckPush` and automatic Python → PowerShell fallback), Agent Ledger scorecard, cross-tool skill installer, ecosystem drift doctor, local drive/USB backup (`backup_local.{py,ps1}`), and vault initializer — in **both `.py` and `.ps1`**.
 - **`skills/ai-mem-refresh/`** — Gated vault, tool, and script "peak" refresh skill (Pre-Gate 1: ask current scope vs. full PC-wide scan; Pre-Gate 2: dry-run audit report and wait for approval before changing anything).
 - **`skills/grill-me+/`** — Adaptive pre-build interview skill that proactively asks clarifying questions only when a task is ambiguous, architectural, high-stakes, or hard to undo (and skips clear/small/reversible tasks).
 - **`vault-template/`** — A completely blank starter Obsidian vault ready to initialize.
@@ -62,6 +62,18 @@ python skills/ai-mem-sync/scripts/install_skills.py --check
 python skills/ai-mem-sync/scripts/preflight.py "$HOME/AI-mem" --strict
 python skills/ai-mem-sync/scripts/ledger_report.py "$HOME/AI-mem"
 python skills/ai-mem-sync/scripts/ai_mem_doctor.py --vault "$HOME/AI-mem"
+```
+
+### Local Drive / USB / External HDD Backup
+
+```powershell
+# PowerShell (no Python needed)
+.\skills\ai-mem-sync\scripts\backup_local.ps1 -ListDrives
+.\skills\ai-mem-sync\scripts\backup_local.ps1 E: -IncludeSkills
+
+# Python (Windows / macOS / Linux)
+python skills/ai-mem-sync/scripts/backup_local.py --list-drives
+python skills/ai-mem-sync/scripts/backup_local.py E: --include-skills
 ```
 
 ### 4. Wire up global instruction files (optional)

@@ -3,8 +3,9 @@ name: ai-mem-sync
 description: >-
   Audit an AI Memory Vault ($AI_MEM_VAULT or ~/AI-mem) for broken or ambiguous
   wikilinks, missing or invalid frontmatter, Agent Ledger compliance, unindexed
-  notes/projects, count drift, and secret hygiene, then commit/push to Git (and
-  optional cloud backup) when requested.
+  notes/projects, count drift, and secret hygiene, then commit/push to Git, back
+  up to any local drive/letter/external HDD/USB/folder (backup_local.{py,ps1}),
+  or optional cloud backup when requested.
 ---
 
 # AI-Mem Sync & Backup
@@ -49,7 +50,23 @@ git -C "<VAULT_PATH>" commit -m "<concise summary of vault updates>"
 git -C "<VAULT_PATH>" push origin main
 ```
 
-## 4. Optional Off-Machine Archive / Cloud Backup
+## 4. Back Up to a Local Drive, Drive Letter, External HDD/SSD, USB, or Folder
+
+Creates verified `.bundle` + `.zip` + `Memory Index.md` + SHA-256 manifest under `<dest>/AI-mem-Backup/` without deleting older snapshots:
+
+```powershell
+# PowerShell 5.1+ (Windows, no Python required)
+.\skills\ai-mem-sync\scripts\backup_local.ps1 -ListDrives
+.\skills\ai-mem-sync\scripts\backup_local.ps1 E: -IncludeSkills
+```
+```bash
+# Python (Windows / macOS / Linux)
+python "<SCRIPTS_DIR>/backup_local.py" --list-drives
+python "<SCRIPTS_DIR>/backup_local.py" /Volumes/MyUSB --include-skills
+```
+*(Accepts drive letters like `E:`, folders, mount points, or UNC paths; supports `--dry-run` / `-DryRun` and `--no-subdir` / `-NoSubdir`.)*
+
+## 5. Optional Off-Machine Archive / Cloud Backup
 
 To create clean archives without `.git/`:
 

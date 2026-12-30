@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Python checker, doctor, and installer tests
+        run: python skills/ai-mem-sync/scripts/test_check_vault.py
+      - name: Initialize blank vault and run strict preflight (Python)
+        shell: bash
+        run: |
+          TMP_VAULT="${RUNNER_TEMP}/ai-mem-ci-py"
+          rm -rf "$TMP_VAULT"
+          python skills/ai-mem-sync/scripts/init_vault.py --vault "$TMP_VAULT" --no-hooks
+          git -C "$TMP_VAULT" -c user.name="CI" -c user.email="ci@example.com" commit -q -m "ci init"
+          python skills/ai-mem-sync/scripts/preflight.py "$TMP_VAULT" --strict
+          python skills/ai-mem-sync/scripts/ledger_report.py "$TMP_VAULT" > /dev/null
+          python skills/ai-mem-sync/scripts/install_skills.py --dry-run
+
+  powershell-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run PowerShell 5.1 regression tests
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File skills\ai-mem-sync\scripts\test_check_vault.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Initialize blank vault and run strict preflight (PowerShell 5.1)
+        shell: powershell
+        run: |
+          $tmp = Join-Path $env:RUNNER_TEMP "ai-mem-ci-ps1"
+          if (Test-Path $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
+          powershell -NoProfile -ExecutionPolicy Bypass -File skills\ai-mem-sync\scripts\init_vault.ps1 -Vault $tmp -NoHooks
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git -C $tmp -c user.name="CI" -c user.email="ci@example.com" commit -q -m "ci init"
+          powershell -NoProfile -ExecutionPolicy Bypass -File skills\ai-mem-sync\scripts\preflight.ps1 -Vault $tmp -Strict
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          powershell -NoProfile -ExecutionPolicy Bypass -File skills\ai-mem-sync\scripts\ledger_report.ps1 $tmp | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          powershell -NoProfile -ExecutionPolicy Bypass -File skills\ai-mem-sync\scripts\install_skills.ps1 -DryRun
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

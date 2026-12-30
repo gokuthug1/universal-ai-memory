@@ -6,6 +6,7 @@
 param(
   [string]$SkillsRoot = "",
   [string[]]$Skill = @("ai-memory", "grill-me+"),
+  [string[]]$TargetDir = @(),
   [switch]$Check,
   [switch]$DryRun
 )
@@ -54,12 +55,21 @@ foreach ($name in $Skill) {
   }
   $srcMan = Get-TreeManifest $src
   Write-Output "Canonical [$name]: $src ($($srcMan.Count) file(s))"
-  foreach ($t in (Get-Targets $name)) {
+  $targets = @(Get-Targets $name)
+  foreach ($custom in $TargetDir) {
+    if ($custom) {
+      $targets += @{ Label = "Custom ($custom)"; Path = (Join-Path $custom $name); IsCustom = $true }
+    }
+  }
+  foreach ($t in $targets) {
     $dst = $t.Path
-    $parentProbe = Split-Path -Parent (Split-Path -Parent $dst)
-    if (-not (Test-Path -LiteralPath $parentProbe)) {
-      Write-Output "- SKIP $($t.Label): tool root not found ($parentProbe)"
-      continue
+    $isCustom = ($t.ContainsKey("IsCustom") -and $t.IsCustom)
+    if (-not $isCustom) {
+      $parentProbe = Split-Path -Parent (Split-Path -Parent $dst)
+      if (-not (Test-Path -LiteralPath $parentProbe)) {
+        Write-Output "- SKIP $($t.Label): tool root not found ($parentProbe)"
+        continue
+      }
     }
     $dstMan = Get-TreeManifest $dst
     if ($Check) {

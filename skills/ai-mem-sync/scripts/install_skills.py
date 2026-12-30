@@ -92,6 +92,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Install or verify shared skills across local AI tools.")
     parser.add_argument("--skills-root", default=str(SKILLS_ROOT), help="Canonical skills root directory")
     parser.add_argument("--skill", action="append", choices=sorted(SHARED_SKILLS), help="Sync only the named skill (repeatable)")
+    parser.add_argument("--target-dir", action="append", default=None, help="Install selected skill(s) into an extra custom skills root (repeatable)")
     parser.add_argument("--check", action="store_true", help="Exit 1 if any target differs from canonical")
     parser.add_argument("--dry-run", action="store_true", help="Preview changes without modifying files")
     args = parser.parse_args()
@@ -109,9 +110,15 @@ def main() -> int:
         src_manifest = tree_manifest(src)
         print(f"Canonical [{skill_name}]: {src} ({len(src_manifest)} file(s))")
 
-        for label, dst in iter_targets(skill_name):
-            parent_probe = dst.parent.parent
-            if not parent_probe.exists():
+        targets = list(iter_targets(skill_name))
+        if args.target_dir:
+            for custom in args.target_dir:
+                targets.append((f"Custom ({custom})", Path(custom).expanduser() / skill_name))
+
+        for label, dst in targets:
+            is_custom = label.startswith("Custom (")
+            parent_probe = dst.parent if is_custom else dst.parent.parent
+            if not is_custom and not parent_probe.exists():
                 print(f"- SKIP {label}: tool root not found ({parent_probe})")
                 continue
             if args.check:
